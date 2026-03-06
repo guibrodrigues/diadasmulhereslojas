@@ -1,0 +1,1566 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Qual é a sua vibe? — Quiz Perfumista</title>
+
+  <style>
+    :root{
+      --bg:#ffffff;
+      --ink:#222222;
+
+      /* Paleta principal */
+      --c-yellow:#fff550;
+      --c-sky:#a2e9ff;
+      --c-pink:#ff5db4;
+      --c-blue:#42aceb;
+      --c-mint:#6fead3;
+      --c-pinksoft:#ffb1e0;
+
+      /* Extras */
+      --c-purple:#7b5cff;
+
+      /* UI */
+      --stroke:#111111;
+      --shadow: 0.55rem 0.55rem 0 rgba(0,0,0,.25);
+      --radius2: 28px;
+      --maxw: 980px;
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      background:
+        radial-gradient(1200px 600px at 15% 15%, rgba(255,245,80,.55), transparent 55%),
+        radial-gradient(900px 650px at 85% 25%, rgba(162,233,255,.65), transparent 55%),
+        radial-gradient(1200px 700px at 65% 85%, rgba(255,93,180,.35), transparent 55%),
+        radial-gradient(900px 650px at 25% 85%, rgba(111,234,211,.45), transparent 55%),
+        var(--bg);
+      color:var(--ink);
+      overflow-x:hidden;
+    }
+
+    .wrap{
+      max-width: var(--maxw);
+      margin:0 auto;
+      padding: 22px 18px 48px;
+      position:relative;
+    }
+
+    /* Sticker-ish background bits */
+    .blob{
+      position:absolute;
+      width:180px; height:180px;
+      border:4px solid var(--stroke);
+      border-radius: 35% 65% 52% 48% / 45% 40% 60% 55%;
+      box-shadow: var(--shadow);
+      opacity:.75;
+      transform: rotate(-10deg);
+      pointer-events:none;
+      filter: saturate(1.15);
+      z-index: 1;
+    }
+    .blob.b1{ background: var(--c-pinksoft); top:14px; left:-40px; }
+    .blob.b2{ background: var(--c-sky); top:110px; right:-55px; transform: rotate(12deg); }
+    .blob.b3{ background: var(--c-yellow); bottom:40px; left:-50px; transform: rotate(18deg); }
+
+    .topbar{
+      display:flex;
+      align-items:center;
+      justify-content:flex-end;
+      gap:14px;
+      margin: 10px 0 18px;
+      position:relative;
+      z-index: 5;
+    }
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      gap:10px;
+      padding: 10px 14px;
+      border: 3px solid var(--stroke);
+      border-radius: 999px;
+      background: rgba(255,255,255,.85);
+      box-shadow: 0.35rem 0.35rem 0 rgba(0,0,0,.2);
+      font-weight:800;
+      text-transform:uppercase;
+      font-size: 12px;
+      letter-spacing:.08em;
+      white-space:nowrap;
+    }
+
+    .panel{
+      background: rgba(255,255,255,.86);
+      border: 4px solid var(--stroke);
+      border-radius: var(--radius2);
+      box-shadow: var(--shadow);
+      padding: clamp(16px, 2.3vw, 26px);
+      position:relative;
+      overflow:hidden;
+      z-index: 3;
+    }
+
+    .screen{ display:none; }
+    .screen.active{ display:block; }
+
+    .h1{
+      font-weight: 950;
+      font-size: clamp(28px, 4.2vw, 46px);
+      letter-spacing:-.02em;
+      line-height: 1.02;
+      margin: 0 0 8px;
+    }
+    .h2{
+      font-weight: 900;
+      font-size: clamp(18px, 2.6vw, 22px);
+      margin: 0 0 10px;
+      letter-spacing:-.01em;
+    }
+    .sub{
+      font-size: 14.5px;
+      line-height:1.35;
+      opacity:.9;
+      margin: 0 0 18px;
+      max-width: 62ch;
+    }
+
+    .row{
+      display:flex;
+      gap:16px;
+      flex-wrap:wrap;
+      align-items:stretch;
+    }
+    .col{ flex: 1 1 320px; min-width: 260px; }
+
+    .btn{
+      appearance:none;
+      border: 3px solid var(--stroke);
+      background: var(--c-yellow);
+      color: var(--ink);
+      font-weight: 950;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      border-radius: 999px;
+      padding: 14px 18px;
+      cursor:pointer;
+      box-shadow: 0.35rem 0.35rem 0 rgba(0,0,0,.2);
+      transition: transform .08s ease, box-shadow .08s ease, filter .12s ease;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:10px;
+      user-select:none;
+      width:auto;
+      text-decoration:none;
+    }
+    .btn:active{ transform: translate(3px,3px); box-shadow: 0.15rem 0.15rem 0 rgba(0,0,0,.18); }
+    .btn.secondary{ background: rgba(255,255,255,.9); }
+
+    .hint{
+      display:inline-flex;
+      align-items:center;
+      gap:10px;
+      border: 3px dashed rgba(0,0,0,.35);
+      border-radius: 999px;
+      padding: 10px 14px;
+      font-weight: 800;
+      background: rgba(255,255,255,.75);
+      margin-top: 8px;
+      font-size: 13px;
+    }
+
+    /* Intro dialogue */
+    .chatbox{
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+      max-width: 680px;
+      margin: 8px 0 6px;
+    }
+    .bubble{
+      align-self:flex-start;
+      max-width: 100%;
+      background: rgba(255,255,255,.92);
+      border: 3px solid var(--stroke);
+      border-radius: 18px 18px 18px 6px;
+      padding: 12px 14px;
+      font-weight: 850;
+      box-shadow: 0.3rem 0.3rem 0 rgba(0,0,0,.18);
+      animation: pop .18s ease-out;
+      user-select:none;
+    }
+    @keyframes pop{
+      from{ transform: scale(.98) translateY(4px); opacity:.0; }
+      to{ transform: scale(1) translateY(0); opacity:1; }
+    }
+    .bubble.small{ font-weight:800; opacity:.95; }
+
+    .bubble.cta{
+      cursor:pointer;
+      background: var(--c-yellow);
+    }
+    .bubble.cta:hover{ filter: brightness(1.02); }
+
+    /* Name select */
+    .field{
+      width:100%;
+      border: 3px solid var(--stroke);
+      border-radius: 16px;
+      padding: 12px 12px;
+      font-weight:800;
+      font-size: 15px;
+      outline:none;
+      background: rgba(255,255,255,.92);
+    }
+    .list{
+      margin-top: 10px;
+      border: 3px solid var(--stroke);
+      border-radius: 16px;
+      overflow:hidden;
+      background: rgba(255,255,255,.92);
+      max-height: 320px;
+      overflow:auto;
+    }
+    .item{
+      display:flex;
+      gap:12px;
+      align-items:center;
+      padding: 12px 14px;
+      cursor:pointer;
+      border-bottom: 1px dashed rgba(0,0,0,.18);
+      font-weight: 900;
+    }
+    .item:last-child{ border-bottom:none; }
+
+    .item .meta{
+      display:flex;
+      flex-direction:column;
+      gap:4px;
+      min-width:0;
+      width:100%;
+    }
+    .item .meta .name{
+      font-size: 15.5px;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+    .item:hover{ background: rgba(162,233,255,.25); }
+
+    .selectedBox{
+      margin-top: 10px;
+      display:none;
+      border: 3px solid var(--stroke);
+      border-radius: 16px;
+      padding: 12px 14px;
+      background: rgba(255,255,255,.9);
+      font-weight: 900;
+      box-shadow: 0.25rem 0.25rem 0 rgba(0,0,0,.15);
+    }
+    .selectedBox strong{ text-transform: uppercase; letter-spacing:.06em; }
+
+    /* Questions */
+    .progress{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      margin-bottom: 14px;
+      flex-wrap:wrap;
+    }
+    .pcount{
+      font-weight:950;
+      text-transform:uppercase;
+      letter-spacing:.08em;
+      font-size: 12px;
+      opacity:.9;
+      display:flex;
+      align-items:center;
+      gap:10px;
+    }
+    .bar{
+      height: 12px;
+      border: 3px solid var(--stroke);
+      border-radius: 999px;
+      background: rgba(255,255,255,.8);
+      overflow:hidden;
+      width: min(360px, 100%);
+      flex: 1 1 220px;
+    }
+    .bar > span{
+      display:block;
+      height:100%;
+      width:0%;
+      background: linear-gradient(90deg, var(--c-pink), var(--c-yellow), var(--c-mint), var(--c-blue));
+      transition: width .25s ease;
+    }
+
+    .answers{
+      display:grid;
+      grid-template-columns: repeat(2, minmax(0,1fr));
+      gap: 12px;
+    }
+    @media (max-width: 740px){
+      .answers{ grid-template-columns: 1fr; }
+    }
+    .card{
+      border: 3px solid var(--stroke);
+      border-radius: 18px;
+      background: rgba(255,255,255,.92);
+      padding: 14px 14px;
+      box-shadow: 0.25rem 0.25rem 0 rgba(0,0,0,.15);
+      cursor:pointer;
+      transition: transform .08s ease, filter .12s ease, background .12s ease;
+      min-height: 64px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+    }
+    .card:hover{ background: rgba(255,245,80,.25); }
+    .card:active{ transform: translate(2px,2px); }
+    .card .t{
+      font-weight: 950;
+      font-size: 15.5px;
+      line-height:1.2;
+    }
+    .tag{
+      flex:0 0 auto;
+      font-weight: 950;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      border: 2px solid rgba(0,0,0,.35);
+      border-radius: 999px;
+      padding: 6px 10px;
+      opacity:.9;
+      background: rgba(255,255,255,.7);
+      white-space:nowrap;
+    }
+
+    /* Tension */
+    .center{
+      text-align:center;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      gap: 10px;
+    }
+    .spinner{
+      width: 76px; height: 76px;
+      border-radius: 999px;
+      border: 6px solid rgba(0,0,0,.16);
+      border-top-color: rgba(0,0,0,.85);
+      animation: spin 0.9s linear infinite;
+      margin: 10px 0 2px;
+    }
+    @keyframes spin{ to{ transform: rotate(360deg); } }
+
+    /* Celebrate screen */
+    .celebrateWrap{
+      position:relative;
+      min-height: 60vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      text-align:center;
+      padding: 32px 16px;
+    }
+    .celebrateMsg{
+      font-weight: 950;
+      font-size: clamp(28px, 4.2vw, 48px);
+      line-height: 1.05;
+      max-width: 22ch;
+      margin: 0 auto;
+      opacity:0;
+      transform: translateY(10px);
+      transition: opacity .55s ease, transform .55s ease;
+    }
+    .celebrateMsg.show{
+      opacity:1;
+      transform: translateY(0);
+    }
+    .celebrateBurst{
+      position:absolute;
+      inset: 0;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding: 24px;
+      font-weight: 1000;
+      font-size: clamp(36px, 6vw, 72px);
+      line-height: 0.98;
+      opacity:0;
+      transform: scale(.92);
+      text-shadow: 0 10px 0 rgba(0,0,0,.08);
+    }
+    .celebrateBurst.on{
+      opacity:1;
+      animation: popBurst .75s cubic-bezier(.2,1,.2,1) both;
+    }
+    @keyframes popBurst{
+      0%{transform:scale(.65); opacity:0;}
+      60%{transform:scale(1.06); opacity:1;}
+      100%{transform:scale(1); opacity:1;}
+    }
+    .celebrateCta{
+      position:absolute;
+      bottom: 22px;
+      opacity:0;
+      transform: translateY(10px);
+      transition: opacity .45s ease, transform .45s ease;
+    }
+    .celebrateCta.show{
+      opacity:1;
+      transform: translateY(0);
+    }
+
+    .confettiLayer{
+      position:absolute;
+      inset:0;
+      pointer-events:none;
+      overflow:hidden;
+    }
+    .confettiLayer::before{
+      content:"";
+      position:absolute;
+      inset:-30% -10%;
+      background-image:
+        radial-gradient(circle, rgba(255,93,180,.9) 0 3px, transparent 4px),
+        radial-gradient(circle, rgba(255,245,80,.9) 0 3px, transparent 4px),
+        radial-gradient(circle, rgba(162,233,255,.9) 0 3px, transparent 4px),
+        radial-gradient(circle, rgba(111,234,211,.9) 0 3px, transparent 4px),
+        radial-gradient(circle, rgba(66,172,235,.9) 0 3px, transparent 4px);
+      background-size: 90px 90px;
+      opacity:0;
+      transform: translateY(-18%);
+    }
+    .confettiLayer.on::before{
+      opacity:.85;
+      animation: confettiFall 1.2s ease-out both;
+    }
+    @keyframes confettiFall{
+      0%{transform:translateY(-25%); opacity:0;}
+      15%{opacity:.95;}
+      100%{transform:translateY(18%); opacity:0;}
+    }
+
+    /* Result */
+    .resultHead{
+      display:flex; flex-direction:column;
+      gap:8px;
+      align-items:flex-start;
+      margin-bottom: 14px;
+    }
+    .nick{
+      font-weight: 1000;
+      font-size: clamp(38px, 6vw, 74px);
+      line-height: .92;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      margin: 0;
+      word-break: break-word;
+    }
+    .nicksub{
+      margin:0;
+      font-size: 13.5px;
+      opacity:.92;
+      font-weight: 800;
+    }
+
+    .grid2{
+      display:grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap: 14px;
+      margin-top: 14px;
+    }
+    @media (max-width: 840px){
+      .grid2{ grid-template-columns: 1fr; }
+    }
+
+    .noteCards{
+      display:grid;
+      grid-template-columns: repeat(3, minmax(0,1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    @media (max-width: 720px){
+      .noteCards{ grid-template-columns: 1fr; }
+    }
+
+    .note{
+      border: 3px solid var(--stroke);
+      border-radius: 18px;
+      padding: 14px;
+      box-shadow: 0.25rem 0.25rem 0 rgba(0,0,0,.15);
+      font-weight: 1000;
+      text-transform: uppercase;
+      letter-spacing:.08em;
+      font-size: 13px;
+      min-height: 62px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      text-align:center;
+      background: rgba(255,255,255,.92);
+    }
+
+    .mini{
+      border: 3px solid var(--stroke);
+      border-radius: 18px;
+      padding: 14px;
+      background: rgba(255,255,255,.92);
+      box-shadow: 0.25rem 0.25rem 0 rgba(0,0,0,.15);
+    }
+    .mini h3{
+      margin:0 0 10px;
+      font-size: 15px;
+      text-transform: uppercase;
+      letter-spacing:.08em;
+      font-weight: 1000;
+    }
+
+    /* grouped essences blocks */
+    .essBlock{
+      margin-top: 10px;
+      padding: 12px 12px;
+      border: 3px solid var(--stroke);
+      border-radius: 18px;
+      background: rgba(255,255,255,.86);
+      box-shadow: 0.18rem 0.18rem 0 rgba(0,0,0,.12);
+    }
+    .essTitle{
+      font-weight: 1000;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      font-size: 12.5px;
+      margin-bottom: 6px;
+    }
+    .essList{
+      font-weight: 900;
+      line-height: 1.25;
+      opacity: .92;
+      font-size: 14px;
+    }
+
+    /* staged reveal */
+    .revealHide{ opacity:0; transform: translateY(10px); transition: opacity .5s ease, transform .5s ease; }
+    .revealShow{ opacity:1; transform: translateY(0); }
+    .note.revealNote{ opacity:0; transform: scale(.97); transition: opacity .45s ease, transform .45s ease; }
+    .note.revealNote.on{ opacity:1; transform: scale(1); }
+
+    .bars{
+      margin-top: 10px;
+      display:flex;
+      flex-direction:column;
+      gap: 8px;
+    }
+    .barRow{
+      display:grid;
+      grid-template-columns: 120px 1fr 40px;
+      gap: 10px;
+      align-items:center;
+      font-weight: 900;
+      font-size: 12.5px;
+      text-transform: uppercase;
+      letter-spacing:.07em;
+    }
+    .barTrack{
+      border: 2px solid rgba(0,0,0,.35);
+      border-radius: 999px;
+      background: rgba(255,255,255,.75);
+      overflow:hidden;
+      height: 12px;
+    }
+    .barFill{
+      height:100%;
+      width:0%;
+      background: linear-gradient(90deg, var(--c-purple), var(--c-pink), var(--c-yellow), var(--c-mint), var(--c-blue));
+      transition: width .35s ease;
+    }
+
+    .toast{
+      display:none;
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 16px;
+      border: 3px solid var(--stroke);
+      background: rgba(255,255,255,.92);
+      box-shadow: 0.25rem 0.25rem 0 rgba(0,0,0,.15);
+      font-weight: 900;
+    }
+
+    @media print{
+      .topbar, .blob, .badge{ display:none !important; }
+      body{ background:#fff; }
+      .panel{ box-shadow:none; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <div class="blob b1"></div>
+    <div class="blob b2"></div>
+    <div class="blob b3"></div>
+
+    <div class="topbar">
+      <div class="badge" id="badgeState">QUIZ PERFUMISTA</div>
+    </div>
+
+    <div class="panel">
+
+      <!-- SCREEN 1: INTRO -->
+      <section class="screen active" id="screenIntro" aria-label="Boas-vindas">
+        <h1 class="h1" style="margin-bottom:6px">Quiz Perfumista</h1>
+        <h2 class="h2" style="margin:0 0 10px; font-size: clamp(22px, 3.2vw, 34px); font-weight:950">
+          Qual é a sua vibe?
+        </h2>
+        <p class="sub">Responde no instinto. Aqui não tem certo ou errado.</p>
+
+        <div class="chatbox" id="chatbox"></div>
+      </section>
+
+      <!-- SCREEN 2: NAME SELECT -->
+      <section class="screen" id="screenName" aria-label="Identificação">
+        <h1 class="h1">Qual é a sua vibe?</h1>
+        <p class="sub"><strong>Quiz Perfumista.</strong><br> Como posso te chamar?</p>
+
+        <div class="row">
+          <div class="col">
+            <input class="field" id="inputName" placeholder="Digite seu nome..." autocomplete="off" />
+
+            <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:18px;">
+              <button class="btn" id="btnReady">Começar</button>
+              <button class="btn secondary" id="btnNameBack">Voltar</button>
+            </div>
+          </div>
+
+          <div class="col">
+            <h2 class="h2">Como funciona</h2>
+            <p class="sub" style="margin-bottom:0">
+              Você vai responder 6 perguntas e, no final, vamos revelar as 3 famílias olfativas que mais combinam com você.<br>
+              A regra é simples: escolha no instinto.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 3-8: QUESTIONS -->
+      <section class="screen" id="screenQuiz" aria-label="Perguntas">
+        <div class="progress">
+          <div class="pcount">
+            <span id="qCount">Pergunta 1 de 6</span>
+            <span style="opacity:.55">•</span>
+            <span style="opacity:.85">Vai no instinto.</span>
+          </div>
+          <div class="bar" aria-hidden="true"><span id="qBar"></span></div>
+        </div>
+
+        <h1 class="h1" id="qTitle">—</h1>
+        <p class="sub" id="qSub">—</p>
+
+        <div class="answers" id="answers"></div>
+
+        <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:18px;">
+          <button class="btn secondary" id="btnPrevQ">Voltar</button>
+        </div>
+      </section>
+
+      <!-- SCREEN 9: TENSION -->
+      <section class="screen" id="screenTension" aria-label="Pré-tensão">
+        <div class="center">
+          <h1 class="h1" style="margin-bottom:0">Segura, miga…</h1>
+          <p class="sub" style="margin:0; font-weight:900">
+            Tô misturando sua vibe<br>com um toque de UAU.
+          </p>
+
+          <div class="spinner" id="spin" style="display:none" aria-hidden="true"></div>
+
+          <div style="display:flex; gap:12px; flex-wrap:wrap; justify-content:center; margin-top:18px;">
+            <button class="btn" id="btnReveal">Quero ver</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 9.5: CELEBRATE -->
+      <section class="screen" id="screenCelebrate" aria-label="Celebração">
+        <div class="celebrateWrap">
+          <div class="confettiLayer" id="confettiLayer" aria-hidden="true"></div>
+
+          <div class="celebrateMsg" id="celMsg1">
+            Enquanto a gente faz a mágica aqui,<br>queríamos te dizer uma coisinha…
+          </div>
+
+          <div class="celebrateBurst" id="celMsg2">
+            VOCÊ TEM CHEIRO DE<br>PROTAGONISTA!
+          </div>
+
+          <!-- NEW: CTA 1 -->
+          <button class="btn celebrateCta" id="celBtnSay">Pode dizer</button>
+
+          <!-- CTA 2 (goResult) -->
+          <button class="btn celebrateCta" id="celCta" style="display:none">Aiii, obrigada! ❤️</button>
+        </div>
+      </section>
+
+      <!-- SCREEN 10: RESULT -->
+      <section class="screen" id="screenResult" aria-label="Resultado">
+        <div class="resultHead">
+          <p class="nick revealHide" id="resNick">—</p>
+          <p class="nicksub revealHide" id="resNickSub">(Agora que eu já te conheço, posso te chamar assim, né?)</p>
+        </div>
+
+        <div class="grid2">
+          <div>
+            <h2 class="h2 revealHide" id="notesTitle">Suas notas olfativas são:</h2>
+            <div class="noteCards">
+              <div class="note revealNote" data-note="0" id="note1">—</div>
+              <div class="note revealNote" data-note="1" id="note2">—</div>
+              <div class="note revealNote" data-note="2" id="note3">—</div>
+            </div>
+
+            <div style="margin-top:14px" class="mini revealHide" id="resultRest">
+              <h3>As essências que combinam com você</h3>
+              <div id="resEssencesGrouped"></div>
+            </div>
+
+            <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:18px;">
+              <button class="btn" id="btnSave">Salvar minha ficha</button>
+              <a class="btn secondary" id="btnWhats" href="#" target="_blank" rel="noopener">Compartilhar no WhatsApp</a>
+              <button class="btn secondary" id="btnRestart">Voltar pro começo</button>
+            </div>
+
+            <div class="toast" id="toast"></div>
+
+            <canvas id="exportCanvas" width="1080" height="1350" style="display:none"></canvas>
+          </div>
+
+          <div>
+            <div class="mini">
+              <h3>Seu perfil olfativo</h3>
+              <p class="sub" style="margin: 0 0 10px; max-width:none">Gráfico do quiz</p>
+              <div class="bars" id="bars"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <script>
+    /********************
+     * 1) DATA
+     ********************/
+    // Quiz aberto ao público: sem nomes internos.
+
+    /********************
+     * 2) FAMILIES & LABELS
+     ********************/
+    const FAMILIES = ["DOCE_GOURMAND","FLORAL","FRUTADO","CITRICO_FRESCO","AMADEIRADO_AMBAR","MUSK_LIMPO"];
+    const FAMILY_LABEL = {
+      DOCE_GOURMAND: "Doce / Gourmand",
+      FLORAL: "Floral",
+      FRUTADO: "Frutado",
+      CITRICO_FRESCO: "Cítrico / Fresco",
+      AMADEIRADO_AMBAR: "Amadeirado / Âmbar",
+      MUSK_LIMPO: "Musk / Limpo"
+    };
+
+    function getCss(varName){
+      return getComputedStyle(document.documentElement).getPropertyValue(varName).trim();
+    }
+
+    const FAMILY_COLOR = {
+      DOCE_GOURMAND: getCss("--c-yellow"),
+      FLORAL: getCss("--c-pinksoft"),
+      FRUTADO: getCss("--c-pink"),
+      CITRICO_FRESCO: getCss("--c-sky"),
+      AMADEIRADO_AMBAR: getCss("--c-purple"),
+      MUSK_LIMPO: getCss("--c-mint")
+    };
+
+    /********************
+     * 3) ESSENCES
+     ********************/
+    const ESSENCES_BY_FAMILY = {
+      DOCE_GOURMAND: ["Baunilha","Pistache & Caramelo Salgado","Damasco / Nozes","Maçã Vermelha"],
+      FLORAL: ["Jasmin Floral","Peonia","Roses Callison"],
+      FRUTADO: ["Pear & Fresa","Maçã Vermelha","Pomagranate Noir","Damasco"],
+      CITRICO_FRESCO: ["Limão Siciliano","Bergamota e Limão Siciliano","Bambu & Chá Branco","Delin Mar","Ventos Osk","Sumer"],
+      AMADEIRADO_AMBAR: ["Madeiras Francesas","Sândalo","Patchouly","Âmbar","Pimenta Rosa"],
+      MUSK_LIMPO: ["Bambu & Chá Branco","Lavanda Inglesa","Ventos Osk","Delin Mar"]
+    };
+
+    const ESSENCE_PICK = {
+      DOCE_GOURMAND: "Baunilha",
+      FLORAL: "Peonia",
+      FRUTADO: "Pear & Fresa",
+      CITRICO_FRESCO: "Bambu & Chá Branco",
+      AMADEIRADO_AMBAR: "Madeiras Francesas",
+      MUSK_LIMPO: "Lavanda Inglesa"
+    };
+
+    /********************
+     * 4) QUESTIONS (6)
+     ********************/
+    const QUESTIONS = [
+      {
+        title: "Seu mood (o seu jeitinho) é…",
+        sub: "Vai no instinto.",
+        answers: [
+          { text:"Doce, mas não melosa.", add:[["DOCE_GOURMAND",3],["AMADEIRADO_AMBAR",2]] },
+          { text:"Arrumada sem esforço.", add:[["MUSK_LIMPO",3],["CITRICO_FRESCO",2]] },
+          { text:"Romântica, mas moderna.", add:[["FLORAL",3],["FRUTADO",2]] },
+          { text:"Elegante e perigosa.", add:[["AMADEIRADO_AMBAR",3],["FLORAL",2]] },
+          { text:"Alegre e leve.", add:[["CITRICO_FRESCO",3],["FRUTADO",2]] },
+          { text:"Brilha e chama atenção.", add:[["FRUTADO",3],["DOCE_GOURMAND",2]] }
+        ]
+      },
+      {
+        title: "Um cheiro que você AMA sentir no ambiente",
+        sub: "Escolhe sem pensar muito.",
+        answers: [
+          { text:"Sobremesa chegando.", add:[["DOCE_GOURMAND",3],["FLORAL",2]] },
+          { text:"Banho recém-tomado.", add:[["MUSK_LIMPO",3],["CITRICO_FRESCO",2]] },
+          { text:"Buquê bonito.", add:[["FLORAL",3],["MUSK_LIMPO",2]] },
+          { text:"Chuva em meio as árvores.", add:[["AMADEIRADO_AMBAR",3],["MUSK_LIMPO",2]] },
+          { text:"Fruta fresca.", add:[["FRUTADO",3],["CITRICO_FRESCO",2]] },
+          { text:"Casa limpa, clean e elegante.", add:[["AMADEIRADO_AMBAR",3],["CITRICO_FRESCO",2]] }
+        ]
+      },
+      {
+        title: "Seu rolê perfeito hoje seria",
+        sub: "Qual te representa melhor?",
+        answers: [
+          { text:"Café + risada + fofoca.", add:[["FRUTADO",3],["FLORAL",2]] },
+          { text:"Barzinho + look impecável.", add:[["AMADEIRADO_AMBAR",3],["DOCE_GOURMAND",2]] },
+          { text:"Passeio leve, sol batendo.", add:[["CITRICO_FRESCO",3],["FRUTADO",2]] },
+          { text:"Jantar + sobremesa sem culpa.", add:[["DOCE_GOURMAND",3],["FLORAL",2]] },
+          { text:"Livros/museu/andar sem rumo.", add:[["AMADEIRADO_AMBAR",3],["MUSK_LIMPO",2]] },
+          { text:"Spa caseiro: banho, skincare, cama.", add:[["MUSK_LIMPO",3],["CITRICO_FRESCO",2]] }
+        ]
+      },
+      {
+        title: "Não pode faltar no seu look:",
+        sub: "Escolhe a opção que mais te descreve.",
+        answers: [
+          { text:"Preto, alfaiataria, presença.", add:[["AMADEIRADO_AMBAR",3],["MUSK_LIMPO",2]] },
+          { text:"Cores vivas, energia lá em cima.", add:[["FRUTADO",3],["CITRICO_FRESCO",2]] },
+          { text:"Rosa, brilho, acessório.", add:[["FLORAL",3],["DOCE_GOURMAND",2]] },
+          { text:"Básico: o famoso menos é mais.", add:[["MUSK_LIMPO",3],["CITRICO_FRESCO",2]] },
+          { text:"Leve, fluida, “romance moderno”.", add:[["FLORAL",3],["FRUTADO",2]] },
+          { text:"Textura, couro, um toque ousado.", add:[["AMADEIRADO_AMBAR",3],["DOCE_GOURMAND",2]] }
+        ]
+      },
+      {
+        title: "No grupo, você é a…",
+        sub: "Qual papel é mais você?",
+        answers: [
+          { text:"A que resolve tudo com calma.", add:[["MUSK_LIMPO",3],["AMADEIRADO_AMBAR",2]] },
+          { text:"A que deixa tudo mais bonito.", add:[["FLORAL",3],["DOCE_GOURMAND",2]] },
+          { text:"A que anima e puxa energia.", add:[["FRUTADO",3],["CITRICO_FRESCO",2]] },
+          { text:"A que é madura e ponderada.", add:[["AMADEIRADO_AMBAR",3],["FLORAL",2]] },
+          { text:"A que chega leve e brilha.", add:[["CITRICO_FRESCO",3],["FRUTADO",2]] },
+          { text:"A que cuida e abraça.", add:[["FLORAL",3],["MUSK_LIMPO",2]] }
+        ]
+      },
+      {
+        title: "Qual frase é mais você?",
+        sub: "Fecha com a sua assinatura.",
+        answers: [
+          { text:"Doçura com personalidade.", add:[["DOCE_GOURMAND",3],["AMADEIRADO_AMBAR",2]] },
+          { text:"Feminina, sem ser óbvia.", add:[["FLORAL",3],["FRUTADO",2]] },
+          { text:"Leve, prática, fresh.", add:[["CITRICO_FRESCO",3],["MUSK_LIMPO",2]] },
+          { text:"Elegância que fica.", add:[["AMADEIRADO_AMBAR",3],["MUSK_LIMPO",2]] },
+          { text:"Alegria que chega antes.", add:[["FRUTADO",3],["DOCE_GOURMAND",2]] },
+          { text:"Bora resolver com atitude.", add:[["MUSK_LIMPO",3],["FLORAL",2]] }
+        ]
+      }
+    ];
+
+    /********************
+     * 5) STATE
+     ********************/
+    const state = {
+      name: "",
+      qIndex: 0,
+      scores: new Map(FAMILIES.map(k => [k,0])),
+      answers: [],
+      finalFamilies: [],
+      quizRanking: []
+    };
+
+    /********************
+     * 6) ELEMENTS
+     ********************/
+    const badgeState = document.getElementById("badgeState");
+
+    const screenIntro = document.getElementById("screenIntro");
+    const screenName = document.getElementById("screenName");
+    const screenQuiz = document.getElementById("screenQuiz");
+    const screenTension = document.getElementById("screenTension");
+    const screenCelebrate = document.getElementById("screenCelebrate");
+    const screenResult = document.getElementById("screenResult");
+
+    const chatbox = document.getElementById("chatbox");
+
+    const inputName = document.getElementById("inputName");
+    const btnReady = document.getElementById("btnReady");
+    const btnNameBack = document.getElementById("btnNameBack");
+
+    const qCount = document.getElementById("qCount");
+    const qBar = document.getElementById("qBar");
+    const qTitle = document.getElementById("qTitle");
+    const qSub = document.getElementById("qSub");
+    const answersEl = document.getElementById("answers");
+    const btnPrevQ = document.getElementById("btnPrevQ");
+
+    const btnReveal = document.getElementById("btnReveal");
+    const spin = document.getElementById("spin");
+
+    // celebrate
+    const celMsg1 = document.getElementById("celMsg1");
+    const celMsg2 = document.getElementById("celMsg2");
+    const celBtnSay = document.getElementById("celBtnSay");
+    const celCta  = document.getElementById("celCta");
+    const confettiLayer = document.getElementById("confettiLayer");
+
+    // result
+    const resNick = document.getElementById("resNick");
+    const resNickSub = document.getElementById("resNickSub");
+    const notesTitle = document.getElementById("notesTitle");
+
+    const note1 = document.getElementById("note1");
+    const note2 = document.getElementById("note2");
+    const note3 = document.getElementById("note3");
+
+    const resEssencesGrouped = document.getElementById("resEssencesGrouped");
+    const resultRest = document.getElementById("resultRest");
+
+    const bars = document.getElementById("bars");
+
+    const btnSave = document.getElementById("btnSave");
+    const btnWhats = document.getElementById("btnWhats");
+    const btnRestart = document.getElementById("btnRestart");
+    const toast = document.getElementById("toast");
+    const exportCanvas = document.getElementById("exportCanvas");
+
+    /********************
+     * 7) INTRO DIALOGUE
+     ********************/
+    const INTRO_LINES = [
+      "Cheirinho de ideia nova no ar…",
+      "Você + criatividade + um toque de ousadia.",
+      "Seis escolhas. Uma assinatura.",
+      "Vamos nessa?"
+    ];
+
+    function playIntro(){
+      chatbox.innerHTML = "";
+      let i = 0;
+
+      const typeOne = () => {
+        if(i >= INTRO_LINES.length) return;
+
+        const isLast = (i === INTRO_LINES.length - 1);
+
+        const b = document.createElement("div");
+        b.className = "bubble small";
+        b.textContent = "…";
+        chatbox.appendChild(b);
+
+        const typingMs = 900;
+        const pauseMs  = 550;
+
+        setTimeout(() => {
+          b.classList.remove("small");
+          b.textContent = INTRO_LINES[i];
+
+          if(isLast){
+            b.classList.add("cta");
+            b.setAttribute("role","button");
+            b.setAttribute("tabindex","0");
+            b.addEventListener("click", goName);
+            b.addEventListener("keydown", (e) => {
+              if(e.key === "Enter" || e.key === " "){
+                e.preventDefault();
+                goName();
+              }
+            });
+          }
+
+          i += 1;
+          setTimeout(() => typeOne(), pauseMs);
+        }, typingMs);
+      };
+
+      typeOne();
+    }
+
+    /********************
+     * 8) NAME
+     ********************/
+    function setParticipantName(){
+      const name = (inputName.value || "").trim();
+      if(!name){
+        showToast("Digite seu nome primeiro.", 1200);
+        return false;
+      }
+      state.name = name;
+      return true;
+    }
+
+    /********************
+     * 9) QUIZ FLOW
+     ********************/
+    function resetQuizState(){
+      state.qIndex = 0;
+      state.answers = [];
+      state.scores = new Map(FAMILIES.map(k => [k,0]));
+      state.finalFamilies = [];
+      state.quizRanking = [];
+      toast.style.display = "none";
+      spin.style.display = "none";
+    }
+
+    function renderQuestion(){
+      const i = state.qIndex;
+      const q = QUESTIONS[i];
+
+      qCount.textContent = `Pergunta ${i+1} de ${QUESTIONS.length}`;
+      qBar.style.width = `${Math.round(((i)/QUESTIONS.length)*100)}%`;
+
+      qTitle.textContent = q.title;
+      qSub.textContent = q.sub;
+
+      answersEl.innerHTML = "";
+      q.answers.forEach((a, idx) => {
+        const c = document.createElement("div");
+        c.className = "card";
+        c.innerHTML = `
+          <div class="t">${escapeHtml(a.text)}</div>
+          <div class="tag">Escolhe</div>
+        `;
+        c.addEventListener("click", () => pickAnswer(idx));
+        answersEl.appendChild(c);
+      });
+
+      btnPrevQ.disabled = (i === 0);
+    }
+
+    function pickAnswer(answerIndex){
+      const q = QUESTIONS[state.qIndex];
+      const a = q.answers[answerIndex];
+
+      state.answers[state.qIndex] = answerIndex;
+
+      for(const [fam, pts] of a.add){
+        state.scores.set(fam, (state.scores.get(fam) || 0) + pts);
+      }
+
+      if(state.qIndex < QUESTIONS.length - 1){
+        state.qIndex += 1;
+        renderQuestion();
+        qBar.style.width = `${Math.round(((state.qIndex)/QUESTIONS.length)*100)}%`;
+      } else {
+        qBar.style.width = "100%";
+        goTension();
+      }
+    }
+
+    function prevQuestion(){
+      if(state.qIndex === 0) return;
+
+      const prevIdx = state.qIndex - 1;
+      const prevAnswerIndex = state.answers[prevIdx];
+
+      if(prevAnswerIndex != null){
+        const q = QUESTIONS[prevIdx];
+        const a = q.answers[prevAnswerIndex];
+        for(const [fam, pts] of a.add){
+          state.scores.set(fam, (state.scores.get(fam) || 0) - pts);
+        }
+        state.answers[prevIdx] = null;
+      }
+
+      state.qIndex -= 1;
+      renderQuestion();
+      qBar.style.width = `${Math.round(((state.qIndex)/QUESTIONS.length)*100)}%`;
+    }
+
+    /********************
+     * 10) RESULT COMPUTATION
+     ********************/
+    function computeRanking(){
+      const rows = FAMILIES.map(k => ({ fam:k, score: state.scores.get(k) || 0 }));
+      rows.sort((a,b) => b.score - a.score);
+      state.quizRanking = rows;
+      return rows;
+    }
+
+    function uniqFamilies(arr){
+      const out = [];
+      const seen = new Set();
+      for(const x of (arr||[])){
+        if(!x) continue;
+        if(seen.has(x)) continue;
+        seen.add(x);
+        out.push(x);
+      }
+      return out;
+    }
+
+    function computeFinalFamilies(){
+      const ranking = computeRanking().map(r => r.fam);
+      state.finalFamilies = ranking.slice(0,3);
+      return state.finalFamilies;
+    }
+
+    function buildEssenceSuggestionsGrouped(finalFams){
+      const groups = [];
+      const used = new Set();
+      for(const fam of finalFams){
+        const label = FAMILY_LABEL[fam] || fam;
+        const list = (ESSENCES_BY_FAMILY[fam] || []).filter(e => {
+          const key = fam + "::" + e;
+          if(used.has(key)) return false;
+          used.add(key);
+          return true;
+        });
+        if(list.length){
+          groups.push({ fam, label, essences: list });
+        }
+      }
+      return groups;
+    }
+
+    function renderEssencesGrouped(groups){
+      resEssencesGrouped.innerHTML = "";
+      for(const g of groups){
+        const d = document.createElement("div");
+        d.className = "essBlock";
+        d.innerHTML = `
+          <div class="essTitle">${escapeHtml(g.label)}</div>
+          <div class="essList">${escapeHtml(g.essences.join(", "))}</div>
+        `;
+        resEssencesGrouped.appendChild(d);
+      }
+    }
+
+    /********************
+     * 11) UI: screens
+     ********************/
+    function showScreen(el){
+      [screenIntro, screenName, screenQuiz, screenTension, screenCelebrate, screenResult].forEach(s => s.classList.remove("active"));
+      el.classList.add("active");
+      window.scrollTo({top:0, behavior:"instant"});
+    }
+
+    function goName(){
+      badgeState.textContent = "IDENTIFICAÇÃO";
+      showScreen(screenName);
+    }
+
+    function goQuiz(){
+      if(!setParticipantName()) return;
+      badgeState.textContent = "PERGUNTAS";
+      showScreen(screenQuiz);
+      resetQuizState();
+      renderQuestion();
+      qBar.style.width = "0%";
+    }
+
+    function goTension(){
+      badgeState.textContent = "PRÉ-TENSÃO";
+      showScreen(screenTension);
+      spin.style.display = "none";
+    }
+
+    // UPDATED: Celebrate now waits for CTA instead of auto-timers
+    function goCelebrate(){
+      badgeState.textContent = "MÁGICA";
+      showScreen(screenCelebrate);
+
+      // reset visual state
+      celMsg1.classList.remove("show");
+      celMsg2.classList.remove("on");
+      confettiLayer.classList.remove("on");
+
+      // CTA states
+      celBtnSay.style.display = "inline-flex";
+      celBtnSay.classList.remove("show");
+      celCta.style.display = "none";
+      celCta.classList.remove("show");
+
+      // show message
+      setTimeout(() => { celMsg1.classList.add("show"); }, 80);
+
+      // show CTA 1
+      setTimeout(() => { celBtnSay.classList.add("show"); }, 520);
+    }
+
+    function goResult(){
+      badgeState.textContent = "RESULTADO";
+      showScreen(screenResult);
+
+      computeRanking();
+      const finalFams = computeFinalFamilies();
+      const groups = buildEssenceSuggestionsGrouped(finalFams);
+
+      resNick.textContent = "MIGA";
+
+      resNickSub.textContent = `${state.name}, esse é o seu perfil olfativo.`;
+
+      const notes = finalFams.map(f => FAMILY_LABEL[f] || f);
+      [note1,note2,note3].forEach((el, i) => {
+        el.textContent = notes[i] || "—";
+        const famKey = finalFams[i];
+        el.style.background = (famKey && FAMILY_COLOR[famKey]) ? FAMILY_COLOR[famKey] : "rgba(255,255,255,.92)";
+        el.style.color = (famKey === "AMADEIRADO_AMBAR") ? "#ffffff" : "#111111";
+      });
+
+      renderEssencesGrouped(groups);
+      renderBars();
+
+      const msg = buildWhatsMessage(finalFams, groups);
+      btnWhats.href = buildWhatsUrl(msg);
+
+      stagedReveal();
+    }
+
+    function stagedReveal(){
+      [resNick, resNickSub, notesTitle, resultRest].forEach(el => {
+        el.classList.add("revealHide");
+        el.classList.remove("revealShow");
+      });
+      document.querySelectorAll(".revealNote").forEach(n => n.classList.remove("on"));
+
+      setTimeout(() => { resNick.classList.add("revealShow"); }, 60);
+      setTimeout(() => { resNickSub.classList.add("revealShow"); }, 360);
+      setTimeout(() => { notesTitle.classList.add("revealShow"); }, 700);
+
+      setTimeout(() => { document.querySelector('.revealNote[data-note="0"]')?.classList.add("on"); }, 1040);
+      setTimeout(() => { document.querySelector('.revealNote[data-note="1"]')?.classList.add("on"); }, 1290);
+      setTimeout(() => { document.querySelector('.revealNote[data-note="2"]')?.classList.add("on"); }, 1540);
+
+      setTimeout(() => { resultRest.classList.add("revealShow"); }, 1820);
+    }
+
+    function renderBars(){
+      const rows = state.quizRanking.length ? state.quizRanking : computeRanking();
+      const max = Math.max(...rows.map(r => r.score), 1);
+
+      bars.innerHTML = "";
+      rows.forEach(r => {
+        const row = document.createElement("div");
+        row.className = "barRow";
+        const label = (FAMILY_LABEL[r.fam] || r.fam).replace(" / ", " ");
+        row.innerHTML = `
+          <div>${escapeHtml(label)}</div>
+          <div class="barTrack"><div class="barFill"></div></div>
+          <div style="text-align:right">${r.score}</div>
+        `;
+        bars.appendChild(row);
+        const fill = row.querySelector(".barFill");
+        const pct = Math.round((r.score / max) * 100);
+        setTimeout(() => { fill.style.width = `${pct}%`; }, 20);
+      });
+    }
+
+    /********************
+     * 12) SAVE (PNG) — mantido
+     ********************/
+    function saveAsPng(){
+      const nick = "MIGA";
+      const fams = state.finalFamilies.length ? state.finalFamilies : computeFinalFamilies();
+      const famLabels = fams.map(f => FAMILY_LABEL[f] || f);
+      const picks = fams.map(f => ESSENCE_PICK[f]).filter(Boolean);
+
+      const ctx = exportCanvas.getContext("2d");
+      const W = exportCanvas.width, H = exportCanvas.height;
+
+      ctx.clearRect(0,0,W,H);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0,0,W,H);
+
+      drawPopBackground(ctx, W, H);
+
+      const pad = 68;
+      const cardX = pad, cardY = 96, cardW = W - pad*2, cardH = H - 150;
+
+      roundRect(ctx, cardX, cardY, cardW, cardH, 48);
+      ctx.fillStyle = "rgba(255,255,255,0.94)";
+      ctx.fill();
+      ctx.lineWidth = 10;
+      ctx.strokeStyle = "#111";
+      ctx.stroke();
+
+      drawSticker(ctx, cardX + cardW - 96, cardY + 34, "★", 44, 0.85);
+      drawSticker(ctx, cardX + 46, cardY + cardH - 78, "✿", 44, 0.75);
+      drawSticker(ctx, cardX + cardW - 78, cardY + cardH - 86, "✦", 40, 0.70);
+
+      ctx.fillStyle = "#111";
+      ctx.font = "1000 44px ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto";
+      ctx.fillText("DIA DAS MULHERES CHERIE 2026", cardX+52, cardY+86);
+
+      ctx.font = "1000 124px ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto";
+      ctx.fillText(nick, cardX+52, cardY+216);
+
+      ctx.font = "900 34px ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto";
+      ctx.globalAlpha = 0.82;
+      ctx.fillText(`${state.name}, esse é o seu perfil olfativo.`, cardX+52, cardY+268);
+      ctx.globalAlpha = 1;
+
+      ctx.font = "1000 38px ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto";
+      ctx.fillText("SUAS NOTAS OLFATIVAS SÃO:", cardX+52, cardY+350);
+
+      const nY = cardY + 384;
+      const gap = 22;
+      const nW = (cardW - 52*2 - gap*2) / 3;
+      const nH = 132;
+
+      famLabels.forEach((lab, i) => {
+        const x = cardX + 52 + i*(nW+gap);
+        const y = nY;
+        const famKey = fams[i];
+        const bg = (famKey && FAMILY_COLOR[famKey]) ? FAMILY_COLOR[famKey] : "#fff";
+
+        roundRect(ctx, x, y+10, nW, nH, 30);
+        ctx.fillStyle = "rgba(0,0,0,0.16)";
+        ctx.fill();
+
+        roundRect(ctx, x, y, nW, nH, 30);
+        ctx.fillStyle = bg;
+        ctx.fill();
+        ctx.lineWidth = 7;
+        ctx.strokeStyle = "#111";
+        ctx.stroke();
+
+        ctx.fillStyle = (famKey === "AMADEIRADO_AMBAR") ? "#fff" : "#111";
+        ctx.font = "1000 30px ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto";
+        wrapText(ctx, String(lab).toUpperCase(), x+18, y+54, nW-36, 32);
+      });
+
+      ctx.fillStyle = "#111";
+      ctx.font = "1000 38px ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto";
+      ctx.fillText("SE FOSSE UM PERFUME, TERIA:", cardX+52, nY+nH+92);
+
+      const chipStartX = cardX + 52;
+      let chipX = chipStartX;
+      let chipY = nY + nH + 126;
+
+      ctx.font = "950 34px ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto";
+      const chipPadX = 22;
+      const chipH = 64;
+      const chipGapX = 18;
+      const chipGapY = 18;
+      const maxChipRowW = cardW - 52*2;
+
+      picks.forEach((txt, idx) => {
+        const label = String(txt);
+        const w = Math.ceil(ctx.measureText(label).width) + chipPadX*2;
+
+        if((chipX - chipStartX) + w > maxChipRowW){
+          chipX = chipStartX;
+          chipY += chipH + chipGapY;
+        }
+
+        roundRect(ctx, chipX, chipY+8, w, chipH, 999);
+        ctx.fillStyle = "rgba(0,0,0,0.14)";
+        ctx.fill();
+
+        const chipBgs = ["#fff550","#a2e9ff","#ffb1e0","#6fead3","#42aceb"];
+        roundRect(ctx, chipX, chipY, w, chipH, 999);
+        ctx.fillStyle = chipBgs[idx % chipBgs.length];
+        ctx.fill();
+        ctx.lineWidth = 6;
+        ctx.strokeStyle = "#111";
+        ctx.stroke();
+
+        ctx.fillStyle = "#111";
+        ctx.fillText(label, chipX + chipPadX, chipY + 44);
+
+        chipX += w + chipGapX;
+      });
+
+      const footerY = cardY + cardH - 56;
+      ctx.globalAlpha = 0.78;
+      ctx.font = "900 30px ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto";
+      ctx.fillText("Feito pra você. Só vem ser você.", cardX+52, footerY);
+      ctx.globalAlpha = 1;
+
+      const a = document.createElement("a");
+      a.download = `Ficha_${nick}_Cherie_2026.png`;
+      a.href = exportCanvas.toDataURL("image/png");
+      a.click();
+
+      showToast("Ficha salva como imagem.", 1600);
+    }
+
+    function drawPopBackground(ctx, W, H){
+      const blobs = [
+        {x: W*0.18, y: H*0.20, r: 220, c:"#fff550"},
+        {x: W*0.85, y: H*0.28, r: 240, c:"#a2e9ff"},
+        {x: W*0.30, y: H*0.82, r: 260, c:"#ffb1e0"},
+        {x: W*0.78, y: H*0.78, r: 260, c:"#6fead3"},
+        {x: W*0.58, y: H*0.52, r: 220, c:"#ff5db4"}
+      ];
+
+      blobs.forEach(b => {
+        const g = ctx.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.r);
+        g.addColorStop(0, hexToRgba(b.c, 0.22));
+        g.addColorStop(1, hexToRgba(b.c, 0.00));
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.r, 0, Math.PI*2);
+        ctx.fill();
+      });
+    }
+
+    function drawSticker(ctx, x, y, glyph, size, alpha=0.8){
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.font = `1000 ${size}px ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto`;
+      ctx.fillStyle = "#111";
+      ctx.lineWidth = 10;
+      ctx.strokeStyle = "#fff";
+      ctx.strokeText(glyph, x, y);
+      ctx.fillText(glyph, x, y);
+      ctx.restore();
+    }
+
+    function hexToRgba(hex, a){
+      const h = hex.replace("#","").trim();
+      const r = parseInt(h.slice(0,2),16);
+      const g = parseInt(h.slice(2,4),16);
+      const b = parseInt(h.slice(4,6),16);
+      return `rgba(${r},${g},${b},${a})`;
+    }
+
+    /********************
+     * 13) SHARE WhatsApp
+     ********************/
+    function buildWhatsMessage(finalFams, groups){
+      const who = state.name || "Miga";
+      const notas = finalFams.map(f => FAMILY_LABEL[f] || f).join(" • ");
+      const essTxt = groups.map(g => `${g.label}: ${g.essences.join(", ")}`).join("\n");
+      return `Quiz Perfumista — Meu resultado:\n\n${String(who).toUpperCase()}\nNotas: ${notas}\n\nEssências:\n${essTxt}\n`;
+    }
+    function buildWhatsUrl(msg){
+      return `https://wa.me/?text=${encodeURIComponent(msg)}`;
+    }
+
+    /********************
+     * 14) EVENTS
+     ********************/
+
+    btnReady.addEventListener("click", () => {
+      goQuiz();
+    });
+
+    btnNameBack.addEventListener("click", () => {
+      badgeState.textContent = "BOAS-VINDAS";
+      showScreen(screenIntro);
+    });
+
+    btnPrevQ.addEventListener("click", prevQuestion);
+
+    // After loading -> celebrate
+    btnReveal.addEventListener("click", () => {
+      spin.style.display = "block";
+      btnReveal.disabled = true;
+      setTimeout(() => {
+        btnReveal.disabled = false;
+        spin.style.display = "none";
+        goCelebrate();
+      }, 900);
+    });
+
+    // NEW: CTA 1 triggers burst + confetti and shows CTA 2
+    celBtnSay.addEventListener("click", () => {
+      celMsg1.classList.remove("show");
+
+      setTimeout(() => {
+        celMsg2.classList.add("on");
+        confettiLayer.classList.add("on");
+
+        celBtnSay.style.display = "none";
+        celCta.style.display = "inline-flex";
+
+        setTimeout(() => {
+          celCta.classList.add("show");
+        }, 550);
+      }, 180);
+    });
+
+    // CTA 2 goes to result
+    celCta.addEventListener("click", goResult);
+
+    btnSave.addEventListener("click", saveAsPng);
+
+    btnRestart.addEventListener("click", () => {
+      badgeState.textContent = "BOAS-VINDAS";
+      showScreen(screenIntro);
+      resetQuizState();
+      state.name = "";
+      inputName.value = "";
+      playIntro();
+    });
+
+    /********************
+     * 15) INIT
+     ********************/
+    playIntro();
+
+    /********************
+     * 16) HELPERS
+     ********************/
+    function escapeHtml(s){
+      return String(s ?? "").replace(/[&<>"']/g, (m) => ({
+        "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+      }[m]));
+    }
+
+    function showToast(msg, ms=1200){
+      toast.textContent = msg;
+      toast.style.display = "block";
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => { toast.style.display = "none"; }, ms);
+    }
+
+    function roundRect(ctx, x, y, w, h, r){
+      const rr = Math.min(r, w/2, h/2);
+      ctx.beginPath();
+      ctx.moveTo(x+rr, y);
+      ctx.arcTo(x+w, y, x+w, y+h, rr);
+      ctx.arcTo(x+w, y+h, x, y+h, rr);
+      ctx.arcTo(x, y+h, x, y, rr);
+      ctx.arcTo(x, y, x+w, y, rr);
+      ctx.closePath();
+    }
+
+    function wrapText(ctx, text, x, y, maxWidth, lineHeight){
+      const words = String(text).split(/\s+/);
+      let line = "";
+      let yy = y;
+      for(let n=0; n<words.length; n++){
+        const testLine = line + words[n] + " ";
+        const metrics = ctx.measureText(testLine);
+        if(metrics.width > maxWidth && n > 0){
+          ctx.fillText(line.trim(), x, yy);
+          line = words[n] + " ";
+          yy += lineHeight;
+        } else {
+          line = testLine;
+        }
+      }
+      ctx.fillText(line.trim(), x, yy);
+    }
+  </script>
+</body>
+</html>
